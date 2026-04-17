@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "Represents a purchase request sent via WhatsApp.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "itemsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalAmount", "itemsCount", "createdAt"]
+    },
+    "DailyStats": {
+      "title": "Daily Stats",
+      "description": "Daily aggregated metrics for visitors and sales.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "visitCount": { "type": "number" },
+        "orderCount": { "type": "number" },
+        "totalRevenue": { "type": "number" }
+      },
+      "required": ["date", "visitCount", "orderCount", "totalRevenue"]
+    }
+  },
+  "firestore": {
+    "orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of all orders made through the site."
+    },
+    "dailyStats/{date}": {
+      "schema": "DailyStats",
+      "description": "Daily metrics tracked by date (YYYY-MM-DD)."
+    }
+  }
+}

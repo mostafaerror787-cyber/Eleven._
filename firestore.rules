@@ -1,0 +1,59 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: orders
+// Document ID: auto-generated or timestamp-based
+// Fields:
+//   - totalAmount: number (required) - Total price of the order
+//   - itemsCount: number (required) - Total number of items
+//   - createdAt: timestamp (required) - When the order was placed
+//
+// Collection: dailyStats
+// Document ID: date string (YYYY-MM-DD)
+// Fields:
+//   - date: string (required) - The date in YYYY-MM-DD format
+//   - visitCount: number (required) - Count of unique/session visits
+//   - orderCount: number (required) - Total orders for that day
+//   - totalRevenue: number (required) - Sum of totalAmount for all orders that day
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+             request.auth.token.email == "mostafaerror787@gmail.com" && 
+             request.auth.token.email_verified == true;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /orders/{orderId} {
+      // Allow anyone to record an order
+      allow create: if request.resource.data.totalAmount is number &&
+                      request.resource.data.itemsCount is number &&
+                      request.resource.data.createdAt is timestamp;
+      
+      // Allow safe read for stats (UI handles access)
+      allow read: if true;
+    }
+
+    match /dailyStats/{dateStr} {
+      allow get, list: if true;
+      allow create, update: if true;
+    }
+  }
+}
